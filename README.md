@@ -178,26 +178,39 @@ src/
 
 ## Deploy on Firebase Hosting
 
-1. Create a project at <https://console.firebase.google.com> (the free Spark plan is enough).
-2. Install the Firebase command-line tool and log in:
-   ```bash
-   npm install -g firebase-tools
-   firebase login
-   ```
-3. Link this folder to your project (run once, in this folder):
-   ```bash
-   firebase use --add
-   ```
-   Pick your project and give it an alias such as `default`. `firebase.json` is already set
-   up to publish the `dist` folder with the security header, so you do **not** need
-   `firebase init`. If you do run it, say **No** when asked to overwrite `firebase.json`
-   or `dist/index.html`.
-4. Build and deploy:
-   ```bash
-   npm run build
-   firebase deploy --only hosting
-   ```
-   Firebase prints your site's address, such as `https://your-project.web.app`.
+The live site is **https://sip-cv-point-studio.web.app** (Firebase project
+`sip-cv-point-studio`, free Spark plan). The Firebase command-line tool is installed with
+the project (`firebase-tools` in `devDependencies`), so no global install or admin rights
+are needed.
+
+**To publish a new version** after changing code or word lists:
+
+```bash
+npm run deploy
+```
+
+This runs the tests, builds `dist`, and uploads it. If a test fails, nothing is deployed.
+The first time on a new computer, run `npm install` and then `npx firebase login`.
+
+How it is set up:
+
+- `.firebaserc` links this folder to the `sip-cv-point-studio` project.
+- `firebase.json` publishes `dist` and sends the security header (`connect-src 'none'`).
+- To roll back a bad release, open the Firebase console → Hosting → release history, and
+  choose "Rollback" on the previous version.
+
+**To deploy to a different Firebase project** (for example your own copy):
+
+```bash
+npx firebase login
+npx firebase projects:create your-project-id
+npx firebase use --add
+npm run deploy
+```
+
+`firebase use --add` asks which project to use and updates `.firebaserc`. Do not run
+`firebase init hosting` unless you mean to: if you do, answer **No** when asked to overwrite
+`firebase.json` or `dist/index.html`.
 
 Each student's points stay in their own browser. Clearing browser data, or switching to
 another browser or device, starts them with an empty tool, so tell students to use
